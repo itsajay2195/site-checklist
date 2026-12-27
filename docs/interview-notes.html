@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civil Checklist: interview notes</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 820px; margin: 0 auto; padding: 24px; }
+  h1 { line-height: 1.2; }
+  h2 { margin-top: 40px; border-bottom: 1px solid #8886; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #8886; padding: 6px 10px; text-align: left; vertical-align: top; }
+  pre { border: 1px solid #8886; border-radius: 6px; padding: 12px; overflow-x: auto; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .92em; }
+  details { border: 1px solid #8886; border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Civil Checklist: interview notes</h1>
+
+<h2>The project in 30 seconds</h2>
+<p>"A mobile app for a civil engineer to track construction checklists across several sites.
+Each project has checklists per floor and for the whole site. Construction sites have poor
+network, so it is designed to work offline and sync later. The app is React Native and the
+backend is Java with Spring Boot and PostgreSQL."</p>
+
+<h2>Where we are</h2>
+<p><strong>Say only what is built as built.</strong> Offline sync, login and the database are
+designed, not yet written.</p>
+<table>
+  <tr><th>Item</th><th>Status</th></tr>
+  <tr><td>Requirements and architecture</td><td>Designed</td></tr>
+  <tr><td>Spring Boot skeleton, health endpoint, 2 tests</td><td>Built, tests pass</td></tr>
+  <tr><td>PostgreSQL and Flyway</td><td>Next</td></tr>
+  <tr><td>User API, JWT login, company scoping</td><td>Not started</td></tr>
+  <tr><td>Templates, projects, ticking, sync</td><td>Not started</td></tr>
+  <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
+</table>
+
+<h2>Step 1: what we did</h2>
+
+<h3>1.1 Gathered requirements</h3>
+<ul>
+  <li>Projects with a location, shown on a map and in a side drawer.</li>
+  <li>Floor checklists (repeated per floor) and a site checklist.</li>
+  <li>Nested items; admin can add, edit and delete them.</li>
+  <li>Optional sequential ticking, "next item" notification, progress.</li>
+  <li>Remarks and attachments per item.</li>
+  <li>Company accounts, a login per person, ADMIN and MEMBER roles.</li>
+  <li>Offline support.</li>
+</ul>
+
+<h3>1.2 Made design decisions</h3>
+<table>
+  <tr><th>Decision</th><th>Why</th></tr>
+  <tr><td>React Native, not a PWA</td><td>More dependable push, camera and offline use. (PWAs can send push too.)</td></tr>
+  <tr><td>SQLite, not Realm</td><td>MongoDB deprecated the Realm SDKs.</td></tr>
+  <tr><td>Copy templates into projects</td><td>Editing a template must not erase completed work.</td></tr>
+  <tr><td><code>parent_id</code> + <code>position</code></td><td>Items can nest to any depth and stay ordered.</td></tr>
+  <tr><td>Local first for ticks, remarks, photos</td><td>Instant on weak signal; one path for online and offline.</td></tr>
+  <tr><td>Server first for setup</td><td>Template copying lives in one place; fewer conflicts.</td></tr>
+  <tr><td>Individual logins</td><td>Know who ticked; remove one person's access.</td></tr>
+</table>
+
+<h3>1.3 Designed offline sync</h3>
+<pre>Screens --read--&gt; Local SQLite &lt;--apply-- Sync engine
+   |                   ^                    |      ^
+   +----tick/remark----+              push  |      | pull
+        (row + outbox)                      v      |
+                                    Spring Boot -- PostgreSQL</pre>
+<ul>
+  <li>Push first, then pull.</li>
+  <li>The phone asks for changes after a version number, so phone clocks don't matter.</li>
+  <li>IDs are UUIDs made on the phone; resending a change does nothing.</li>
+  <li>If two people tick the same item, the first to reach the server wins.</li>
+  <li>Deletes are soft, so offline phones learn about them.</li>
+</ul>
+
+<h3>1.4 Set up the backend</h3>
+<ol>
+  <li>Installed Java 21 (a long-term support release) with Homebrew.</li>
+  <li>Generated a Maven project from start.spring.io with Spring Boot 4.1.4 and the web starter.</li>
+  <li>Added <code>GET /api/health</code>, which returns <code>{"status":"UP"}</code>.</li>
+  <li>Added a test for it. There are 2 tests in total.</li>
+</ol>
+<pre>cd ~/civil-checklist/backend
+export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
+./mvnw test              # run tests
+./mvnw spring-boot:run   # start, then open http://localhost:8080/api/health</pre>
+
+<h3>1.5 What each file does</h3>
+<table>
+  <tr><th>File</th><th>Purpose</th></tr>
+  <tr><td><code>pom.xml</code></td><td>Dependencies and build settings</td></tr>
+  <tr><td><code>BackendApplication.java</code></td><td>Entry point</td></tr>
+  <tr><td><code>health/HealthController.java</code></td><td>Handles the health request</td></tr>
+  <tr><td><code>BackendApplicationTests.java</code></td><td>Checks the application starts</td></tr>
+  <tr><td><code>health/HealthControllerTests.java</code></td><td>Tests the endpoint without a real server</td></tr>
+</table>
+
+<h2>Likely interview questions</h2>
+<p>Try answering before opening.</p>
+
+<details><summary>What does @SpringBootApplication do?</summary>
+<p>It combines configuration, auto-configuration and component scanning. Spring scans the
+class's package and subpackages, and configures things based on the dependencies present.</p></details>
+
+<details><summary>What is a bean? What is dependency injection?</summary>
+<p>A bean is an object that Spring creates and manages. Dependency injection means a class is
+given the objects it needs instead of creating them with <code>new</code>.</p></details>
+
+<details><summary>@Controller vs @RestController?</summary>
+<p><code>@RestController</code> is <code>@Controller</code> plus <code>@ResponseBody</code>: the
+return value is written to the response (here as JSON) instead of naming a view.</p></details>
+
+<details><summary>Why a record for the response?</summary>
+<p>It is a short, immutable data class. Java generates the constructor, accessors,
+<code>equals</code>, <code>hashCode</code> and <code>toString</code>.</p></details>
+
+<details><summary>@WebMvcTest vs @SpringBootTest?</summary>
+<p><code>@WebMvcTest</code> loads only the web layer, so it is focused and quick.
+<code>@SpringBootTest</code> loads the whole application.</p></details>
+
+<details><summary>What is a starter?</summary>
+<p>One dependency that brings in a tested set of libraries. The web starter includes Spring MVC
+and an embedded Tomcat server.</p></details>
+
+<details><summary>How will you handle offline conflicts? (design)</summary>
+<p>The server is the authority. It answers each queued change with applied or rejected plus the
+current row. First tick wins. Remarks are a list, so they don't overwrite each other.</p></details>
+
+</body>
+</html>
