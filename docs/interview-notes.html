@@ -28,14 +28,13 @@ network, so it is designed to work offline and sync later. The app is React Nati
 backend is Java with Spring Boot and PostgreSQL."</p>
 
 <h2>Where we are</h2>
-<p><strong>Say only what is built as built.</strong> Offline sync, login and the database are
-designed, not yet written.</p>
+<p><strong>Say only what is built as built.</strong> Offline sync and login are designed, not yet written.</p>
 <table>
   <tr><th>Item</th><th>Status</th></tr>
   <tr><td>Requirements and architecture</td><td>Designed</td></tr>
-  <tr><td>Spring Boot skeleton, health endpoint, 2 tests</td><td>Built, tests pass</td></tr>
-  <tr><td>PostgreSQL and Flyway</td><td>Next</td></tr>
-  <tr><td>User API, JWT login, company scoping</td><td>Not started</td></tr>
+  <tr><td>Spring Boot skeleton and health endpoint</td><td>Built, tests pass</td></tr>
+  <tr><td>PostgreSQL, Flyway, company and users tables</td><td>Built, tests pass</td></tr>
+  <tr><td>User API, JWT login, company scoping</td><td>Next</td></tr>
   <tr><td>Templates, projects, ticking, sync</td><td>Not started</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
 </table>
@@ -100,6 +99,27 @@ export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
   <tr><td><code>BackendApplicationTests.java</code></td><td>Checks the application starts</td></tr>
   <tr><td><code>health/HealthControllerTests.java</code></td><td>Tests the endpoint without a real server</td></tr>
 </table>
+
+<h2>Step 2: database</h2>
+<ul>
+  <li><strong>Docker Compose</strong> (<code>compose.yaml</code>) runs PostgreSQL 17 on port 5433.</li>
+  <li><strong>Flyway</strong> runs <code>V1__create_company_and_users.sql</code> at startup and records it in <code>flyway_schema_history</code>.</li>
+  <li><strong>Testcontainers</strong> starts a temporary PostgreSQL for the test, so tests don't touch your data.</li>
+</ul>
+<pre>cd ~/civil-checklist
+docker compose up -d      # start the database
+docker compose stop       # stop it, data is kept
+docker compose down -v    # delete it AND its data
+docker compose exec postgres psql -U civil -d civil_checklist</pre>
+
+<details><summary>Why Flyway instead of letting Hibernate create tables?</summary>
+<p>Schema changes are versioned, reviewed and applied in the same order everywhere.</p></details>
+<details><summary>Can you edit a migration that has already run?</summary>
+<p>No. Flyway stores a checksum and fails on a mismatch. Add a new migration (V2) instead.</p></details>
+<details><summary>Why UUID keys?</summary>
+<p>The phone can create IDs while offline without clashing.</p></details>
+<details><summary>Why deleted_at instead of DELETE?</summary>
+<p>Soft delete keeps history and lets offline phones learn that something was removed.</p></details>
 
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>

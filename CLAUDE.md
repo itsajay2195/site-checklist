@@ -29,10 +29,12 @@ Mobile app for a civil engineer to track construction checklists across projects
 
 ## Status
 - Done: backend skeleton and `/api/health` in `backend/`.
-- Next: PostgreSQL in Docker and first Flyway migration (`company`, `users`), then user API, JWT login, company scoping.
+- Done: PostgreSQL via `compose.yaml` (port 5433), Flyway V1 (`company`, `users`), Testcontainers test. Tests need Docker running.
+- Next: user API (developer writes some code), JWT login, company scoping.
 - Open: whether to rename package `com.sitecheck` to `com.civilchecklist`.
 
 ## Run the backend
+    docker compose up -d
     cd backend
     export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
     ./mvnw spring-boot:run
