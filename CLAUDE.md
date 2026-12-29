@@ -30,6 +30,7 @@ Mobile app for a civil engineer to track construction checklists across projects
 ## Status
 - Done: backend skeleton and `/api/health` in `backend/`.
 - Done: PostgreSQL via `compose.yaml` (port 5433), Flyway V1 (`company`, `users`), Testcontainers test. Tests need Docker running.
+- Done: company create/list API (`com.sitecheck.company`), on branch `feat/company-api`. No tests of its own yet.
 - Next: user API (developer writes some code), JWT login, company scoping.
 - Open: whether to rename package `com.sitecheck` to `com.civilchecklist`.
 

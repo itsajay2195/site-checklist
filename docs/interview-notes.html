@@ -34,6 +34,7 @@ backend is Java with Spring Boot and PostgreSQL."</p>
   <tr><td>Requirements and architecture</td><td>Designed</td></tr>
   <tr><td>Spring Boot skeleton and health endpoint</td><td>Built, tests pass</td></tr>
   <tr><td>PostgreSQL, Flyway, company and users tables</td><td>Built, tests pass</td></tr>
+  <tr><td>Company API (create, list)</td><td>Built, no tests of its own yet</td></tr>
   <tr><td>User API, JWT login, company scoping</td><td>Next</td></tr>
   <tr><td>Templates, projects, ticking, sync</td><td>Not started</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
@@ -120,6 +121,52 @@ docker compose exec postgres psql -U civil -d civil_checklist</pre>
 <p>The phone can create IDs while offline without clashing.</p></details>
 <details><summary>Why deleted_at instead of DELETE?</summary>
 <p>Soft delete keeps history and lets offline phones learn that something was removed.</p></details>
+
+<h2>Step 3: company API</h2>
+<p>The first API through all the layers. It creates and lists companies. It has no login yet.</p>
+
+<h3>Flow of a create request</h3>
+<pre>POST /api/companies  {"name":"ABC Builders"}
+   |
+CompanyController.create   JSON -> CreateCompanyRequest, @Valid checks the name
+   |
+CompanyService.create      trims the name, makes a new Company
+   |
+CompanyRepository.save     generates the id, runs INSERT
+   |
+PostgreSQL                 row stored
+   |
+CompanyResponse.from       returns id and name as JSON (201 Created)</pre>
+
+<h3>What we did, in order</h3>
+<ol>
+  <li>Added the JPA starter, and <code>ddl-auto=validate</code> so Hibernate only checks the tables.</li>
+  <li><code>Company</code>: the entity. One object is one row.</li>
+  <li><code>CompanyRepository</code>: extends <code>JpaRepository&lt;Company, UUID&gt;</code>.</li>
+  <li><code>CompanyService</code>: the rules and transactions.</li>
+  <li>Added the validation starter.</li>
+  <li><code>CreateCompanyRequest</code> and <code>CompanyResponse</code>: what the API accepts and returns.</li>
+  <li><code>CompanyController</code>: <code>POST</code> and <code>GET /api/companies</code>.</li>
+  <li>Created a company with <code>curl</code>.</li>
+</ol>
+<pre>curl -i -X POST localhost:8080/api/companies -H 'Content-Type: application/json' -d '{"name":"ABC Builders"}'
+curl localhost:8080/api/companies</pre>
+
+<h3>Questions</h3>
+<details><summary>What does each layer do?</summary>
+<p>Controller handles HTTP, service holds the rules, repository talks to the database.</p></details>
+<details><summary>Why constructor injection?</summary>
+<p>Dependencies are explicit, can be <code>final</code>, and are easy to replace in tests.</p></details>
+<details><summary>What do you get from JpaRepository? Why UUID?</summary>
+<p><code>save</code>, <code>findById</code>, <code>findAll</code> and more. The two type arguments are the entity and the type of its ID.</p></details>
+<details><summary>How does findByDeletedAtIsNullOrderByName work?</summary>
+<p>Spring Data builds the query from the method name, using the Java field names.</p></details>
+<details><summary>Why not return the entity from the controller?</summary>
+<p>A response class controls what is exposed, and lets the table change without changing the API.</p></details>
+<details><summary>What does @Transactional do?</summary>
+<p>The database work in the method all succeeds or all rolls back.</p></details>
+<details><summary>Why soft delete instead of deleteById? (design)</summary>
+<p>Offline phones pull only changes. A removed row can't be reported; a row marked deleted can.</p></details>
 
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>
