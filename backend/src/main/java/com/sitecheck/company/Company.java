@@ -52,4 +52,8 @@ public class Company {
 	public Instant getCreatedAt() {
 		return createdAt;
 	}
+
+	public boolean isDeleted() {
+	return deletedAt != null;
+}
 }

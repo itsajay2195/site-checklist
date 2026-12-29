@@ -34,11 +34,26 @@ backend is Java with Spring Boot and PostgreSQL."</p>
   <tr><td>Requirements and architecture</td><td>Designed</td></tr>
   <tr><td>Spring Boot skeleton and health endpoint</td><td>Built, tests pass</td></tr>
   <tr><td>PostgreSQL, Flyway, company and users tables</td><td>Built, tests pass</td></tr>
-  <tr><td>Company API (create, list)</td><td>Built, no tests of its own yet</td></tr>
-  <tr><td>User API, JWT login, company scoping</td><td>Next</td></tr>
+  <tr><td>Company API (create, list)</td><td>Built; web layer tests pass</td></tr>
+  <tr><td>User API (add, list) with password hashing</td><td>Built; web layer tests pass</td></tr>
+  <tr><td>JWT login, company scoping</td><td>Next</td></tr>
   <tr><td>Templates, projects, ticking, sync</td><td>Not started</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
 </table>
+
+<h2>Plan: what is left (10-14 days)</h2>
+<p>This is a plan, not completed work.</p>
+<table>
+  <tr><th>Days</th><th>Goal</th></tr>
+  <tr><td>1-2</td><td>Register, login, company scoping</td></tr>
+  <tr><td>3-5</td><td>Templates and projects with floors</td></tr>
+  <tr><td>6-7</td><td>Ticking, sequential mode, progress</td></tr>
+  <tr><td>8-10</td><td>Mobile app: screens, local SQLite, map</td></tr>
+  <tr><td>11-12</td><td>Offline sync</td></tr>
+  <tr><td>13</td><td>Remarks and photos</td></tr>
+  <tr><td>14</td><td>Testing on a real phone, fixes</td></tr>
+</table>
+<p>After that: push notifications, ETAs, floor dependencies.</p>
 
 <h2>Step 1: what we did</h2>
 
@@ -152,6 +167,9 @@ CompanyResponse.from       returns id and name as JSON (201 Created)</pre>
 <pre>curl -i -X POST localhost:8080/api/companies -H 'Content-Type: application/json' -d '{"name":"ABC Builders"}'
 curl localhost:8080/api/companies</pre>
 
+<h3>Tests</h3>
+<p><code>CompanyControllerTests</code> uses <code>@WebMvcTest</code> with a fake service (<code>@MockitoBean</code>). It checks that the list endpoint works and that an empty name gets <code>400</code> without reaching the service.</p>
+
 <h3>Questions</h3>
 <details><summary>What does each layer do?</summary>
 <p>Controller handles HTTP, service holds the rules, repository talks to the database.</p></details>
@@ -167,6 +185,25 @@ curl localhost:8080/api/companies</pre>
 <p>The database work in the method all succeeds or all rolls back.</p></details>
 <details><summary>Why soft delete instead of deleteById? (design)</summary>
 <p>Offline phones pull only changes. A removed row can't be reported; a row marked deleted can.</p></details>
+
+<h2>Step 4: user API</h2>
+<pre>POST /api/companies/{companyId}/users
+  -> UserController  reads companyId from the URL, validates the body
+  -> UserService     company exists? (404)  email free? (409)  hash password
+  -> UserRepository  save
+  -> UserResponse    id, name, email, role (never the password)</pre>
+<ul>
+  <li><code>User</code> has a <code>@ManyToOne</code> relationship to <code>Company</code> and a <code>Role</code> enum.</li>
+  <li>There is no login yet, so this endpoint is open. That is the next step.</li>
+</ul>
+<details><summary>How are passwords stored?</summary>
+<p>As a BCrypt hash. It is one-way and salted; login compares with <code>matches</code>.</p></details>
+<details><summary>Why EnumType.STRING?</summary>
+<p>The default stores the position number, which breaks if the values are reordered.</p></details>
+<details><summary>Why FetchType.LAZY?</summary>
+<p>The company is loaded only when needed. ManyToOne is eager by default.</p></details>
+<details><summary>Why take a request object instead of many strings?</summary>
+<p>Several String parameters are easy to pass in the wrong order, and the compiler won't notice.</p></details>
 
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>
