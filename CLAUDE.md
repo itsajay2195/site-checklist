@@ -33,7 +33,9 @@ Mobile app for a civil engineer to track construction checklists across projects
 - Done: company create/list API (`com.sitecheck.company`), with web layer tests. Merged to `main`.
 - Done: user add/list API with BCrypt (`com.sitecheck.user`), branch `feat/user-api`, with web layer tests.
 - Done: `POST /api/auth/register` (`com.sitecheck.auth`), branch `feat/auth`, with a rollback test.
-- Next: JWT login, company scoping.
+- Done: JWT security and company scoping (`/api/users`), `TokenService`; open company endpoints removed. Branch `feat/login`.
+- Done: login endpoint (`POST /api/auth/login`), written by the developer, on `feat/login`. No test for it yet.
+- Next: checklist templates loaded from the friend's document.
 - Open: whether to rename package `com.sitecheck` to `com.civilchecklist`.
 
 ## Run the backend
