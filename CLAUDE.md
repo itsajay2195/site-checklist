@@ -32,7 +32,8 @@ Mobile app for a civil engineer to track construction checklists across projects
 - Done: PostgreSQL via `compose.yaml` (port 5433), Flyway V1 (`company`, `users`), Testcontainers test. Tests need Docker running.
 - Done: company create/list API (`com.sitecheck.company`), with web layer tests. Merged to `main`.
 - Done: user add/list API with BCrypt (`com.sitecheck.user`), branch `feat/user-api`, with web layer tests.
-- Next: register company + first admin, JWT login, company scoping.
+- Done: `POST /api/auth/register` (`com.sitecheck.auth`), branch `feat/auth`, with a rollback test.
+- Next: JWT login, company scoping.
 - Open: whether to rename package `com.sitecheck` to `com.civilchecklist`.
 
 ## Run the backend
@@ -43,3 +44,8 @@ Mobile app for a civil engineer to track construction checklists across projects
 
 ## Notes
 - After each step, update `docs/interview-notes.html` (mark built vs designed).
+
+## Version 1 (decided 2026-12-31)
+- Android only. Offline sync is the only thing deferred; the app is online-only in v1.
+- All lists from the friend's checklist document are loaded; per-project on/off per list (hide, never delete). Design & Drawing lists on by default; team tests those first.
+- In scope: item status (Pending/In Progress/Pass/Fail/N/A), remarks, history, floors, sequential mode, progress, photo/document upload, assignee and reviewer approval, rectification owner and date, drawing revisions, PDF reports, dashboard, notifications, map.

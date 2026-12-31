@@ -16,7 +16,7 @@ public class UserController{
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.CREATED)//optional
     public UserResponse create(@PathVariable UUID companyId, @Valid @RequestBody CreateUserRequest request ) {
 	return UserResponse.from(userService.create(companyId, request));
     }
