@@ -36,6 +36,7 @@ backend is Java with Spring Boot and PostgreSQL."</p>
   <tr><td>PostgreSQL, Flyway, company and users tables</td><td>Built, tests pass</td></tr>
   <tr><td>Company API (create, list)</td><td>Built; web layer tests pass</td></tr>
   <tr><td>User API (add, list) with password hashing</td><td>Built; web layer tests pass</td></tr>
+  <tr><td>Register company and first admin</td><td>Built, rollback tested</td></tr>
   <tr><td>JWT login, company scoping</td><td>Next</td></tr>
   <tr><td>Templates, projects, ticking, sync</td><td>Not started</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
@@ -204,6 +205,16 @@ curl localhost:8080/api/companies</pre>
 <p>The company is loaded only when needed. ManyToOne is eager by default.</p></details>
 <details><summary>Why take a request object instead of many strings?</summary>
 <p>Several String parameters are easy to pass in the wrong order, and the compiler won't notice.</p></details>
+
+<h2>Step 5: register</h2>
+<pre>POST /api/auth/register  {companyName, name, email, password}
+  -> AuthController -> AuthService -> CompanyService + UserService (one transaction)</pre>
+<ul>
+  <li>The server sets the role to <code>ADMIN</code>; the client cannot choose it.</li>
+  <li><code>RegisterTests</code> shows that a duplicate email also undoes the new company.</li>
+</ul>
+<details><summary>What happens if creating the user fails?</summary>
+<p><code>@Transactional</code> rolls back the whole method on a runtime exception, so the company is not saved. The two services join the same transaction.</p></details>
 
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>
