@@ -28,7 +28,7 @@ network, so it is designed to work offline and sync later. The app is React Nati
 backend is Java with Spring Boot and PostgreSQL."</p>
 
 <h2>Where we are</h2>
-<p><strong>Say only what is built as built.</strong> Offline sync and login are designed, not yet written.</p>
+<p><strong>Say only what is built as built.</strong> Offline sync is designed, not yet written.</p>
 <table>
   <tr><th>Item</th><th>Status</th></tr>
   <tr><td>Requirements and architecture</td><td>Designed</td></tr>
@@ -37,7 +37,8 @@ backend is Java with Spring Boot and PostgreSQL."</p>
   <tr><td>Company API (create, list)</td><td>Built; web layer tests pass</td></tr>
   <tr><td>User API (add, list) with password hashing</td><td>Built; web layer tests pass</td></tr>
   <tr><td>Register company and first admin</td><td>Built, rollback tested</td></tr>
-  <tr><td>JWT login, company scoping</td><td>Next</td></tr>
+  <tr><td>Token security and company scoping</td><td>Built, tests pass</td></tr>
+  <tr><td>Login endpoint</td><td>Built, no test yet</td></tr>
   <tr><td>Templates, projects, ticking, sync</td><td>Not started</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
 </table>
@@ -215,6 +216,22 @@ curl localhost:8080/api/companies</pre>
 </ul>
 <details><summary>What happens if creating the user fails?</summary>
 <p><code>@Transactional</code> rolls back the whole method on a runtime exception, so the company is not saved. The two services join the same transaction.</p></details>
+
+<h2>Step 6: security</h2>
+<ul>
+  <li>Every endpoint needs a token except health, register and login.</li>
+  <li>The token (JWT) holds the user id, company id and role, and is signed so it cannot be changed.</li>
+  <li>The company is read from the token, never from the URL or body.</li>
+  <li>Only an ADMIN can add users. The open company endpoints were removed.</li>
+</ul>
+<details><summary>401 or 403?</summary>
+<p>401: we don't know who you are. 403: we do, but you aren't allowed.</p></details>
+<details><summary>Is a JWT encrypted?</summary>
+<p>No. It is signed. Anyone can read it, so it holds no secrets.</p></details>
+<details><summary>Why is CSRF disabled?</summary>
+<p>CSRF abuses cookies the browser sends automatically. The app sends the token in a header.</p></details>
+<details><summary>What is the drawback of a JWT?</summary>
+<p>It stays valid until it expires (7 days here), even if the user is removed.</p></details>
 
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>

@@ -1,4 +1,7 @@
+
 package com.sitecheck.user;
+
+import java.util.Optional;
 
 import java.util.List;
 import java.util.UUID;
@@ -43,6 +46,10 @@ public class UserService {
 
 	@Transactional(readOnly = true)
 	public List<User> list(UUID companyId) {
-		return userRepository.findByCompanyIdAndDeletedAtIsNull(companyId);
+		return userRepository.findByCompany_IdAndDeletedAtIsNull(companyId);
 	}
+
+	public Optional<User> findByEmail(String email) {
+    return userRepository.findByEmailIgnoreCaseAndDeletedAtIsNull(email);
+}
 }

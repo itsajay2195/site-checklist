@@ -19,4 +19,10 @@ public class AuthController {
 	public RegisterResponse register(@Valid @RequestBody RegisterRequest request) {
 		return authService.createCompanyAndUser(request);
 	}
+
+	@PostMapping("/login")
+	@ResponseStatus(HttpStatus.OK)
+	public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+		return authService.login(request);
+	}
 }

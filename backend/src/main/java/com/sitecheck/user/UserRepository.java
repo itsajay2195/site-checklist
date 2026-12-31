@@ -10,6 +10,6 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, UUID> {
 
 	Optional<User> findByEmailIgnoreCaseAndDeletedAtIsNull(String email);
-    List<User> findByCompanyIdAndDeletedAtIsNull(UUID companyId);
+    List<User> findByCompany_IdAndDeletedAtIsNull(UUID companyId);
     boolean existsByEmailIgnoreCase(String email);
 }

@@ -85,4 +85,8 @@ public class User{
         return company.getId();
     }
 
+    public String getPasswordHash() {
+    return passwordHash;
+    }
+
 }
