@@ -22,4 +22,10 @@ public class TemplateService {
                 .map(TemplateResponse::from)
                 .toList();
     }
+
+    // used when a new project copies the lists
+    @Transactional(readOnly = true)
+    public List<ChecklistTemplate> visibleTo(UUID companyId) {
+        return checklistTemplateRepository.findVisibleTo(companyId);
+    }
 }

@@ -41,7 +41,8 @@ backend is Java with Spring Boot and PostgreSQL."</p>
   <tr><td>Login endpoint</td><td>Built, no test yet</td></tr>
   <tr><td>Checklist template tables and standard lists</td><td>Built, tests pass</td></tr>
   <tr><td>Template API</td><td>Built, no test yet</td></tr>
-  <tr><td>Projects, ticking, sync</td><td>Not started</td></tr>
+  <tr><td>Projects with copied checklists, item status and history</td><td>Built, tests pass</td></tr>
+  <tr><td>Offline sync</td><td>Deferred after version 1</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
 </table>
 
@@ -282,6 +283,27 @@ is the same connection seen from the other end; it adds no column.</p></details>
 <p>The app only reads these rows; a migration inserted them. JPA needs just the empty constructor.</p></details>
 <details><summary>What is parent_id for?</summary>
 <p>Sub-items. An item points to the item above it, so lists can nest to any depth.</p></details>
+
+<h2>Step 8: projects</h2>
+<pre>POST  /api/projects                                  create and copy the lists (admin)
+GET   /api/projects                                  list
+GET   /api/projects/{id}                             project with checklists and items
+PATCH /api/projects/{id}/checklists/{checklistId}    show or hide a list (admin)
+PATCH /api/projects/{id}/items/{itemId}              set status and remarks</pre>
+<ul>
+  <li>Creating a project copies the templates in one transaction.</li>
+  <li>FAIL and NOT_APPLICABLE need remarks. Every change is written to a history table.</li>
+  <li>Projects are looked up by id and company, so another company gets 404.</li>
+  <li>Not built yet: floors per list, sequential mode, editing items.</li>
+</ul>
+<details><summary>Why copy the checklists instead of referring to the template?</summary>
+<p>Each project changes its own status, and editing a template must not change work already done.
+The cost is more rows.</p></details>
+<details><summary>How are sub-items copied?</summary>
+<p>First every item is copied and I keep a map from the old id to the new item. Then each copy's
+parent_id is pointed at the copied parent.</p></details>
+<details><summary>Why 404 and not 403 for another company's project?</summary>
+<p>403 would confirm that the id exists.</p></details>
 
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>
