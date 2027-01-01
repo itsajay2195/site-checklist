@@ -305,6 +305,18 @@ parent_id is pointed at the copied parent.</p></details>
 <details><summary>Why 404 and not 403 for another company's project?</summary>
 <p>403 would confirm that the id exists.</p></details>
 
+<h2>Step 9: deployment</h2>
+<p>Built: a Dockerfile, tested locally. Not yet done: running it on Railway.</p>
+<ul>
+  <li>Two stages: the first builds the jar with the JDK, the second runs it with only the Java runtime.</li>
+  <li>Settings such as the database password and <code>JWT_SECRET</code> are environment variables, not code.</li>
+  <li>Registering a company needs a setup key; without one configured, registration is closed.</li>
+</ul>
+<details><summary>Image or container?</summary>
+<p>An image is the packaged app. A container is a running copy of that image.</p></details>
+<details><summary>Why copy pom.xml before the source code?</summary>
+<p>Docker caches each step, so dependencies are downloaded again only when pom.xml changes.</p></details>
+
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>
 
