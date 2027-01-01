@@ -37,7 +37,8 @@ Mobile app for a civil engineer to track construction checklists across projects
 - Done: login endpoint (`POST /api/auth/login`), written by the developer, on `feat/login`. No test for it yet.
 - Done: checklist templates (Flyway V2, V3: 21 standard lists) and `GET /api/templates` (`com.sitecheck.template`), branch `feat/templates`. No test for the endpoint yet.
 - Done: projects (`com.sitecheck.project`, Flyway V4): copied checklists, show/hide a list, item status with remarks and history, integration tests. Branch `feat/projects`. Each list is once per project; per-floor copies to be decided after the first demo (`floor_number` is ready).
-- Next: setup key on register, hosting, then the Expo app.
+- Done: setup key (`SETUP_KEY`) on register, and `backend/Dockerfile` (branch `feat/deploy`).
+- Next: deploy on Railway (Root Directory `backend`), then the Expo app.
 - Reminder: after the release work, walk the developer through `com.sitecheck.project` (written by Claude; they asked to be reminded).
 - Open: whether to rename package `com.sitecheck` to `com.civilchecklist`.
 
