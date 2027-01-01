@@ -35,7 +35,8 @@ Mobile app for a civil engineer to track construction checklists across projects
 - Done: `POST /api/auth/register` (`com.sitecheck.auth`), branch `feat/auth`, with a rollback test.
 - Done: JWT security and company scoping (`/api/users`), `TokenService`; open company endpoints removed. Branch `feat/login`.
 - Done: login endpoint (`POST /api/auth/login`), written by the developer, on `feat/login`. No test for it yet.
-- Next: checklist templates loaded from the friend's document.
+- Done: checklist templates (Flyway V2, V3: 21 standard lists) and `GET /api/templates` (`com.sitecheck.template`), branch `feat/templates`. No test for the endpoint yet.
+- Next: projects, each with its own copy of the checklists.
 - Open: whether to rename package `com.sitecheck` to `com.civilchecklist`.
 
 ## Run the backend

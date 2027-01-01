@@ -40,7 +40,7 @@ backend is Java with Spring Boot and PostgreSQL."</p>
   <tr><td>Token security and company scoping</td><td>Built, tests pass</td></tr>
   <tr><td>Login endpoint</td><td>Built, no test yet</td></tr>
   <tr><td>Checklist template tables and standard lists</td><td>Built, tests pass</td></tr>
-  <tr><td>Template API</td><td>In progress</td></tr>
+  <tr><td>Template API</td><td>Built, no test yet</td></tr>
   <tr><td>Projects, ticking, sync</td><td>Not started</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
 </table>
@@ -237,8 +237,8 @@ curl localhost:8080/api/companies</pre>
 
 <h2>Step 7: checklist templates</h2>
 <p>A template is the master copy of a checklist. Projects will get their own copy later.
-Built: the two tables and the standard lists (21 lists, 219 items). In progress: the Java entities.
-Not built yet: <code>GET /api/templates</code>.</p>
+Built: the two tables and the standard lists (21 lists, 219 items). Built: the entities and <code>GET /api/templates</code>
+(no test calls the endpoint yet).</p>
 
 <p><code>checklist_template</code>: one row per list</p>
 <table>
