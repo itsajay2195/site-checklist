@@ -306,7 +306,7 @@ parent_id is pointed at the copied parent.</p></details>
 <p>403 would confirm that the id exists.</p></details>
 
 <h2>Step 9: deployment</h2>
-<p>Built: a Dockerfile, tested locally. Not yet done: running it on Railway.</p>
+<p>Built: a Dockerfile, and the backend running on Railway with a managed PostgreSQL.</p>
 <ul>
   <li>Two stages: the first builds the jar with the JDK, the second runs it with only the Java runtime.</li>
   <li>Settings such as the database password and <code>JWT_SECRET</code> are environment variables, not code.</li>
