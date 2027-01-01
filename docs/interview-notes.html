@@ -39,7 +39,9 @@ backend is Java with Spring Boot and PostgreSQL."</p>
   <tr><td>Register company and first admin</td><td>Built, rollback tested</td></tr>
   <tr><td>Token security and company scoping</td><td>Built, tests pass</td></tr>
   <tr><td>Login endpoint</td><td>Built, no test yet</td></tr>
-  <tr><td>Templates, projects, ticking, sync</td><td>Not started</td></tr>
+  <tr><td>Checklist template tables and standard lists</td><td>Built, tests pass</td></tr>
+  <tr><td>Template API</td><td>Built, no test yet</td></tr>
+  <tr><td>Projects, ticking, sync</td><td>Not started</td></tr>
   <tr><td>React Native app, map, notifications</td><td>Not started</td></tr>
 </table>
 
@@ -232,6 +234,54 @@ curl localhost:8080/api/companies</pre>
 <p>CSRF abuses cookies the browser sends automatically. The app sends the token in a header.</p></details>
 <details><summary>What is the drawback of a JWT?</summary>
 <p>It stays valid until it expires (7 days here), even if the user is removed.</p></details>
+
+<h2>Step 7: checklist templates</h2>
+<p>A template is the master copy of a checklist. Projects will get their own copy later.
+Built: the two tables and the standard lists (21 lists, 219 items). Built: the entities and <code>GET /api/templates</code>
+(no test calls the endpoint yet).</p>
+
+<p><code>checklist_template</code>: one row per list</p>
+<table>
+  <tr><th>id</th><th>stage</th><th>name</th><th>position</th><th>default_enabled</th></tr>
+  <tr><td>A1</td><td>DESIGN</td><td>Client Brief &amp; Site Information</td><td>1</td><td>true</td></tr>
+  <tr><td>B2</td><td>DESIGN</td><td>Electrical Drawings</td><td>5</td><td>true</td></tr>
+</table>
+
+<p><code>template_item</code>: one row per line</p>
+<table>
+  <tr><th>id</th><th>template_id</th><th>title</th><th>position</th><th>parent_id</th></tr>
+  <tr><td>i1</td><td>A1</td><td>Client requirements and project scope documented</td><td>1</td><td>empty</td></tr>
+  <tr><td>i2</td><td>A1</td><td>Site survey and measurements completed</td><td>3</td><td>empty</td></tr>
+  <tr><td>i3</td><td>B2</td><td>Lighting and fan layouts completed</td><td>1</td><td>empty</td></tr>
+  <tr><td>i4</td><td>B2</td><td>Power points for kitchen and appliances shown</td><td>3</td><td>empty</td></tr>
+</table>
+<p>IDs are shortened here; real ones are UUIDs.</p>
+
+<pre>A1  Client Brief &amp; Site Information
+     |-- i1  Client requirements and project scope documented
+     `-- i2  Site survey and measurements completed
+
+B2  Electrical Drawings
+     |-- i3  Lighting and fan layouts completed
+     `-- i4  Power points for kitchen and appliances shown</pre>
+
+<p>In Java, one row becomes one object:</p>
+<table>
+  <tr><th>Table</th><th>Class</th><th>Link</th></tr>
+  <tr><td>checklist_template</td><td><code>ChecklistTemplate</code></td><td><code>List&lt;TemplateItem&gt; items</code> (my items)</td></tr>
+  <tr><td>template_item</td><td><code>TemplateItem</code></td><td><code>ChecklistTemplate template</code> (my list)</td></tr>
+</table>
+
+<details><summary>What do @ManyToOne and @JoinColumn mean?</summary>
+<p>Many items belong to one list, and the <code>template_id</code> column holds the link. Hibernate
+uses this to fetch the list, so I work with an object and not a bare ID.</p></details>
+<details><summary>What does mappedBy do?</summary>
+<p>It says the link is already stored by the <code>template</code> field on the item. The list side
+is the same connection seen from the other end; it adds no column.</p></details>
+<details><summary>Why no constructor with values on these classes?</summary>
+<p>The app only reads these rows; a migration inserted them. JPA needs just the empty constructor.</p></details>
+<details><summary>What is parent_id for?</summary>
+<p>Sub-items. An item points to the item above it, so lists can nest to any depth.</p></details>
 
 <h2>Likely interview questions</h2>
 <p>Try answering before opening.</p>
